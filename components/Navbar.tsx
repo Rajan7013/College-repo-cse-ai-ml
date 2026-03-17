@@ -1,17 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { Menu, X, GraduationCap, User } from 'lucide-react';
+import { User, LogOut } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useUser, SignInButton, SignOutButton } from '@clerk/nextjs';
 import { getUserRole } from '@/lib/actions/resources';
 
 export default function Navbar() {
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
     const { isSignedIn, user } = useUser();
     const [userRole, setUserRole] = useState<string | null>(null);
 
-    // Fetch user role when signed in
     useEffect(() => {
         async function fetchRole() {
             if (isSignedIn && user) {
@@ -24,46 +22,40 @@ export default function Navbar() {
         fetchRole();
     }, [isSignedIn, user]);
 
-    const toggleMenu = () => {
-        setIsMenuOpen(!isMenuOpen);
-    };
-
     return (
-        <nav className="bg-gradient-to-r from-blue-600 to-blue-700 shadow-lg sticky top-0 z-50">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex justify-between items-center h-14">
-                    {/* Logo Section */}
-                    <div className="flex items-center space-x-2">
-                        <div className="bg-orange-500 p-1.5 rounded-lg shadow-md hover:bg-orange-600 transition-colors duration-300">
-                            <GraduationCap className="h-6 w-6 text-white" />
+        <nav className="bg-[#0a0a0f]/80 backdrop-blur-xl border-b border-white/[0.04] sticky top-0 z-50">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex justify-between items-center h-16">
+                    {/* Logo */}
+                    <Link href="/" className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-blue-500 flex items-center justify-center">
+                            <span className="text-white font-bold text-sm">E</span>
                         </div>
-                        <Link href="/" className="flex items-center">
-                            <span className="text-xl font-bold text-white tracking-tight hover:text-orange-200 transition-colors duration-300">
-                                EduNexus
-                            </span>
-                        </Link>
-                    </div>
+                        <span className="text-lg font-semibold text-white">
+                            EduNexus
+                        </span>
+                    </Link>
 
                     {/* Desktop Navigation */}
-                    <div className="hidden md:flex items-center space-x-1">
+                    <div className="hidden md:flex items-center gap-1">
                         <Link
                             href="/"
-                            className="text-white text-sm font-medium hover:text-orange-300 transition-colors duration-200 px-3 py-1.5 rounded-md hover:bg-blue-500"
+                            className="text-zinc-400 hover:text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-white/[0.04] transition-colors"
                         >
                             Home
                         </Link>
 
-                        {isSignedIn ? (
+                        {isSignedIn && (
                             <>
                                 <Link
                                     href="/resources"
-                                    className="text-white text-sm font-medium hover:text-orange-300 transition-colors duration-200 px-2 py-1.5 rounded-md hover:bg-blue-500"
+                                    className="text-zinc-400 hover:text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-white/[0.04] transition-colors"
                                 >
                                     Resources
                                 </Link>
                                 <Link
                                     href="/projects"
-                                    className="text-white text-sm font-medium hover:text-orange-300 transition-colors duration-200 px-2 py-1.5 rounded-md hover:bg-blue-500"
+                                    className="text-zinc-400 hover:text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-white/[0.04] transition-colors"
                                 >
                                     Projects
                                 </Link>
@@ -72,67 +64,51 @@ export default function Navbar() {
                                     <>
                                         <Link
                                             href="/admin/curriculum"
-                                            className="text-white text-sm font-medium hover:text-orange-300 transition-colors duration-200 px-2 py-1.5 rounded-md hover:bg-blue-500"
+                                            className="text-zinc-400 hover:text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-white/[0.04] transition-colors"
                                         >
                                             Curriculum
                                         </Link>
                                         <Link
                                             href="/admin/dashboard"
-                                            className="text-white text-sm font-medium hover:text-orange-300 transition-colors duration-200 px-2 py-1.5 rounded-md hover:bg-blue-500"
+                                            className="text-zinc-400 hover:text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-white/[0.04] transition-colors"
                                         >
                                             Dashboard
                                         </Link>
-                                        <Link
-                                            href="/admin/upload"
-                                            className="text-white text-sm font-medium hover:text-orange-300 transition-colors duration-200 px-2 py-1.5 rounded-md hover:bg-blue-500"
-                                        >
-                                            Upload
-                                        </Link>
                                     </>
                                 )}
+                            </>
+                        )}
+                    </div>
 
+                    {/* Auth Section */}
+                    <div className="hidden md:flex items-center gap-3">
+                        {isSignedIn ? (
+                            <>
                                 <Link
                                     href="/profile"
-                                    className="text-white text-sm font-medium hover:text-orange-300 transition-colors duration-200 px-2 py-1.5 rounded-md hover:bg-blue-500"
+                                    className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] transition-colors"
                                 >
-                                    Profile
+                                    <User className="h-4 w-4 text-zinc-400" />
+                                    <span className="text-sm text-zinc-300 truncate max-w-[120px]">
+                                        {user?.firstName || user?.emailAddresses[0]?.emailAddress?.split('@')[0] || 'Profile'}
+                                    </span>
                                 </Link>
-                                <Link
-                                    href="/settings"
-                                    className="text-white text-sm font-medium hover:text-orange-300 transition-colors duration-200 px-2 py-1.5 rounded-md hover:bg-blue-500"
-                                >
-                                    Settings
-                                </Link>
-
-                                <div className="flex items-center space-x-2 ml-1">
-                                    <div className="flex items-center space-x-1.5 bg-blue-500 px-2 py-1 rounded-lg">
-                                        <User className="h-3.5 w-3.5 text-white" />
-                                        <span className="text-white text-xs font-medium truncate max-w-[100px]">
-                                            {user?.emailAddresses[0]?.emailAddress || 'User'}
-                                        </span>
-                                    </div>
-                                    <SignOutButton>
-                                        <button className="bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-md transition-all duration-300 transform hover:scale-105 hover:shadow-lg whitespace-nowrap">
-                                            Sign Out
-                                        </button>
-                                    </SignOutButton>
-                                </div>
+                                <SignOutButton>
+                                    <button className="flex items-center gap-2 px-3 py-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.04] transition-colors">
+                                        <LogOut className="h-4 w-4" />
+                                    </button>
+                                </SignOutButton>
                             </>
                         ) : (
                             <SignInButton mode="modal">
-                                <button className="bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold px-5 py-1.5 rounded-lg shadow-md transition-all duration-300 transform hover:scale-105 hover:shadow-lg">
+                                <button className="px-4 py-2 bg-blue-500 hover:bg-blue-400 text-white text-sm font-medium rounded-lg transition-colors">
                                     Sign In
                                 </button>
                             </SignInButton>
                         )}
                     </div>
-
                 </div>
             </div>
-
-            {/* Mobile Menu - Completely removed/hidden as we use BottomNav */}
-            {/* {isMenuOpen && ( ... )} */}
         </nav>
     );
 }
-// Mobile menu removed in favor of BottomNav
